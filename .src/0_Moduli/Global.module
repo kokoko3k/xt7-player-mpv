@@ -448,7 +448,23 @@ Public Function GetTotalFiles(dragdata As String, FromDesktop As Boolean) As Int
   Return total
 End
 
+Public Function GetTotalFiles_array(droppedfiles As String[], FromDesktop As Boolean) As Integer
+  Dim DroppedFile As String
+  Dim total As Integer = 0
+  Dim subtotal As String = 0
 
+  For Each DroppedFile In Droppedfiles
+    If FromDesktop Then
+      droppedfile = DConv(Global.NoFileSuffix(Global.FormatDrag(droppedfile)))
+        Else
+      droppedfile = Global.NoFileSuffix(Global.FormatDrag(droppedfile))
+    Endif
+
+    Shell "ls -LR1 " & Shell$(DroppedFile) & " |grep \\. |sort -u |wc -l" Wait To subtotal
+    total = total + CInt(Trim(subtotal))
+  Next
+  Return total
+End
 
 Public Sub SaveMandatorySettings(Profilename As String, Optional with_grids As Boolean = True) 
   Dim MySettings As New SettingsClass

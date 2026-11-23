@@ -5036,21 +5036,28 @@ Public Sub SwitchSidePanelBTN_Click()
 End
 
 Public Sub LibraryGrid_Drop()
-  
+  Stop
   Dim droppedfiles As String[]
+  Try droppedfiles = Split(Drag.Paste("text/uri-list"), "\n\r", "", True)
+  If Error Then droppedfiles = Drag.Paste("text/uri-list")
+  Dim dragdata As String = ""
+  Try dragdata = Split(Drag.Paste("text/uri-list"), "\n\r", "", True)
   Dim DroppedFile, ext As String
-  Dim dragdata As String
   
   Dim IsFile, IsURI, IsDirectory, IsPlayList As Boolean
   
-  dragdata = Drag.Paste("text/uri-list")
-  droppedfiles = Split(dragdata, "\n\r", "", True)
   global.myDebug("Start at: " & Time)
   'prepare the progressbar
   MyLibraryProgressBar.visible = True
   MyLibraryProgressBar.h = 32
   Wait 0.1
-  MyLibrary.FilesToProcess = Global.GetTotalFiles(dragdata, True)
+  If dragdata <> "" Then
+    MyLibrary.FilesToProcess = Global.GetTotalFiles(dragdata, True)
+  Else
+    
+    MyLibrary.FilesToProcess = Global.GetTotalFiles_array(droppedfiles, True)
+  Endif
+
   MyLibraryProgressBar.value = 0 '(it will be update by MyLibrary.add())
   
   MyLibrary.SyncSortedTable() '<-necessary for MyLibrary.isdupe() function
@@ -7237,7 +7244,12 @@ End
 Public Sub PlaylistGrid_Drop()
   
   Dim droppedfile, ext As String
-  Dim droppedfiles As String[] = Split(Drag.Paste("text/uri-list"), "\n\r", "", True)
+  
+  Dim droppedfiles As String[]
+  Try droppedfiles = Split(Drag.Paste("text/uri-list"), "\n\r", "", True)
+  If Error Then droppedfiles = Drag.Paste("text/uri-list")
+
+
   Dim IsFile, IsDirectory, IsUri, IsPlayList As Boolean
   
   MyPlaylist.SyncSortedTable()  '<-necessary for MyPlaylist.isdupe() function
